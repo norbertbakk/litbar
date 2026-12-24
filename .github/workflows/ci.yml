@@ -1,4 +1,5 @@
-name: Test and release
+name: CI
+run-name: ${{ github.ref_type == 'tag' && format('Release {0}', github.ref_name) || '' }}
 
 on:
   push:
@@ -7,46 +8,68 @@ on:
   pull_request:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   test:
+    name: Run tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Run tests
+        run: node --test
+
+  release:
+    name: Publish release
+    needs: test
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    # Finished steps do nothing the second time, so a failed run can be repeated.
+    steps:
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # the release notes and branch need the history
-      - run: node --test
-      - name: Publish the tagged version
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
+          fetch-depth: 0 # the notes and the PR need the history
+
+      - name: Check tag matches manifest version
+        if: ${{ !startsWith(github.ref_name, 'beta-') }}
         run: |
-          tag=$GITHUB_REF_NAME
           version=$(node -p "require('./manifest.json').version")
-          case "$tag" in
-            beta-*) beta=--prerelease ;;
-            "$version") beta= ;;
-            *) echo "::error::Tag $tag doesn't match version $version in manifest.json."; exit 1 ;;
-          esac
-          # Notes list every commit since the last version, or since the last tag for a beta.
-          if [ -n "$beta" ]; then match='*'; else match='[0-9]*'; fi
-          previous=$(git describe --tags --abbrev=0 --match "$match" HEAD^ 2>/dev/null || true)
-          notes=$(git log --reverse --no-merges --format='- %h %s%n%w(0,2,2)%b' "${previous:+$previous..}HEAD")
-          # Finished steps are skipped, so a failed run can be repeated.
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" $beta --verify-tag --title "$tag" --notes "$notes" main.js manifest.json styles.css
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in manifest.json."
+            exit 1
           fi
-          # Obsidian offers the version it finds on the release branch, so merging this PR makes
-          # it live. It is one commit on top of release, which keeps later PRs free of conflicts.
-          # Without .github: GitHub can refuse workflow files pushed from here.
-          branch="release-$version"
-          if [ -z "$beta" ] && [ "$(gh pr list --head "$branch" --state all --json number --jq length)" = 0 ]; then
+
+      # Every commit since the last version, or since the last tag for a beta.
+      - name: Write release notes
+        run: |
+          case "$GITHUB_REF_NAME" in beta-*) match='*' ;; *) match='[0-9]*' ;; esac
+          previous=$(git describe --tags --abbrev=0 --match "$match" HEAD^ 2>/dev/null || true)
+          git log --reverse --no-merges --format='- %h %s%n%w(0,2,2)%b' "${previous:+$previous..}HEAD" > "$RUNNER_TEMP/notes.md"
+
+      - name: Publish GitHub release
+        run: |
+          case "$GITHUB_REF_NAME" in beta-*) beta=--prerelease ;; *) beta= ;; esac
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" $beta --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" main.js manifest.json styles.css
+          fi
+
+      # Obsidian offers the version it finds on the release branch, so merging this PR makes
+      # it live. It is one commit on top of release, which keeps later PRs free of conflicts.
+      # Without .github: GitHub can refuse workflow files pushed from here.
+      - name: Open release PR
+        if: ${{ !startsWith(github.ref_name, 'beta-') }}
+        run: |
+          branch="release-$GITHUB_REF_NAME"
+          if [ "$(gh pr list --head "$branch" --state all --json number --jq length)" = 0 ]; then
             git config user.name "$(git log -1 --format=%an)"
             git config user.email "$(git log -1 --format=%ae)"
             git rm -rq --cached .github
-            commit=$(git commit-tree "$(git write-tree)" -p origin/release -m "v$version")
+            commit=$(git commit-tree "$(git write-tree)" -p origin/release -m "v$GITHUB_REF_NAME")
             git push --force origin "$commit:refs/heads/$branch"
-            gh pr create --base release --head "$branch" --title "v$version" --body "$notes"
+            gh pr create --base release --head "$branch" --title "v$GITHUB_REF_NAME" --body-file "$RUNNER_TEMP/notes.md"
           fi
