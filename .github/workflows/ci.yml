@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   test:
@@ -15,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # moving the release branch needs the history
+          fetch-depth: 0 # the release notes and branch need the history
       - run: node --test
       - name: Publish the tagged version
         if: github.ref_type == 'tag'
@@ -29,8 +30,23 @@ jobs:
             "$version") beta= ;;
             *) echo "::error::Tag $tag doesn't match version $version in manifest.json."; exit 1 ;;
           esac
-          # Skipped when the release exists, so a failed run can be repeated.
-          gh release view "$tag" >/dev/null 2>&1 ||
-            gh release create "$tag" $beta --verify-tag --title "$tag" --generate-notes main.js manifest.json styles.css
-          # Last, because Obsidian offers the version it finds on this branch. Betas stay off it.
-          if [ -z "$beta" ]; then git push origin HEAD:refs/heads/release; fi
+          # Notes list every commit since the last version, or since the last tag for a beta.
+          if [ -n "$beta" ]; then match='*'; else match='[0-9]*'; fi
+          previous=$(git describe --tags --abbrev=0 --match "$match" HEAD^ 2>/dev/null || true)
+          notes=$(git log --reverse --no-merges --format='- %h %s%n%w(0,2,2)%b' "${previous:+$previous..}HEAD")
+          # Finished steps are skipped, so a failed run can be repeated.
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" $beta --verify-tag --title "$tag" --notes "$notes" main.js manifest.json styles.css
+          fi
+          # Obsidian offers the version it finds on the release branch, so merging this PR makes
+          # it live. It is one commit on top of release, which keeps later PRs free of conflicts.
+          # Without .github: GitHub can refuse workflow files pushed from here.
+          branch="release-$version"
+          if [ -z "$beta" ] && [ "$(gh pr list --head "$branch" --state all --json number --jq length)" = 0 ]; then
+            git config user.name "$(git log -1 --format=%an)"
+            git config user.email "$(git log -1 --format=%ae)"
+            git rm -rq --cached .github
+            commit=$(git commit-tree "$(git write-tree)" -p origin/release -m "v$version")
+            git push --force origin "$commit:refs/heads/$branch"
+            gh pr create --base release --head "$branch" --title "v$version" --body "$notes"
+          fi
