@@ -1,0 +1,10 @@
+{
+  "id": "litbar",
+  "name": "Litbar",
+  "version": "1.0.0",
+  "minAppVersion": "1.16.2",
+  "description": "A modern, responsive formatting toolbar that follows the Markdown at your cursor.",
+  "author": "Norbert Bakk",
+  "authorUrl": "https://github.com/norbertbakk",
+  "isDesktopOnly": true
+}
