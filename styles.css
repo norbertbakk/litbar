@@ -74,7 +74,7 @@
   min-width: max-content;
 }
 
-.litbar:not(.is-left):has(.litbar-history)::after {
+.litbar.has-history:not(.is-left)::after {
   content: "";
   flex: 1 999 min(12px, 2cqi); /* matches the padding on the left, but gives way first */
 }
@@ -175,12 +175,12 @@
   width: clamp(22px, 4.8cqi, var(--litbar-button));
 }
 
-.litbar:has(.litbar-text) .litbar-history .litbar-button {
+.litbar.has-text .litbar-history .litbar-button {
   width: var(--litbar-button);
 }
 
 /* Names can't shrink, so next to them nothing does and the bar scrolls instead. */
-.litbar:has(.litbar-text) .litbar-row > * {
+.litbar.has-text .litbar-row > * {
   flex-shrink: 0;
 }
 
