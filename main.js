@@ -442,6 +442,13 @@ class ToolbarPanel extends Modal {
     this.plugin = plugin;
   }
 
+  open() {
+    super.open();
+    // Obsidian focuses the first setting, which looks as if it was picked. Tab still starts there.
+    this.modalEl.tabIndex = -1;
+    this.modalEl.focus();
+  }
+
   onOpen() {
     this.setTitle("Customize toolbar");
     this.containerEl.addClass(`${BAR_CLASS}-panel`);

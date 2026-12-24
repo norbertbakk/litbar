@@ -282,6 +282,10 @@
   background: transparent;
 }
 
+.litbar-panel .modal:focus {
+  outline: none;
+}
+
 .litbar-panel.is-under-bar {
   align-items: flex-start;
 }
