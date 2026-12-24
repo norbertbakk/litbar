@@ -1,92 +1,32 @@
 # Litbar
 
-![Litbar in dark mode, with Bold and Bullet list active](media/cover.png)
+![Litbar in dark mode on macOS, with undo and redo, three buttons that show their name, and Bold and Bullet list active](media/cover.png)
 
-A modern, responsive formatting toolbar for [Obsidian](https://obsidian.md) that follows the Markdown at your cursor.
+**Format your notes without memorising Markdown or shortcuts.**
 
-It sits at the top of the note while you edit and disappears in Reading view.
+Litbar is a lightweight, modern toolbar for [Obsidian](https://obsidian.md). It sits at the top of your note, shows how the text at your cursor is formatted, and disappears when you're just reading.
 
-## Table of contents
+![Demo: buttons light up as the cursor moves, Highlight is applied with a click, a timeline is added from the Code menu, and the toolbar is customized with a right-click](media/demo.gif)
 
-- [Features](#features)
-- [Optional settings](#optional-settings)
-- [Installation](#installation)
-- [Customizing](#customizing)
-- [Known limits](#known-limits)
-- [Reporting issues](#reporting-issues)
-- [Privacy](#privacy)
-- [Development](#development)
-- [License](#license)
+## Why Litbar
 
-## Features
+- **It reacts to your cursor.** Click into bold text, a list or a heading, and the matching buttons light up.
+- **One click is enough.** Bold, highlights, lists, checklists, quotes, links and more, with their shortcuts shown on hover.
+- **It goes beyond the basics.** Add tables, callouts, code blocks and diagrams from a menu instead of typing them out.
+- **Make it your own.** Right-click the toolbar to choose which buttons show their name, where they sit, and whether you want undo and redo.
+- **It stays light.** One small script that follows your theme, light or dark. No network requests, no data collection.
 
-- **Responsive buttons:** put the cursor in bold text and Bold becomes active. Combinations work too, such as inline code inside bold text, or a code block inside a list.
-- **One-click formatting:** bold, italic, strikethrough, highlight, inline code, lists, checklists, quotes, links and note links.
-- **Heading menu:** the button shows the current level, such as H2.
-- **Insert menu:** table, callout, embed, comment, footnote and divider.
-- **Code menu:** code blocks with a language picker, diff blocks, collapsible logs, keyboard keys and Mermaid diagram templates.
-- **Follows your theme:** colours come from your theme, in light and dark mode.
+See it all in the [showcase](docs/SHOWCASE.md).
 
-Litbar is for desktop only, because Obsidian's mobile app already has a formatting toolbar.
+## Get started
 
-## Optional settings
+In Obsidian, open **Settings → Community plugins → Browse**, search for **Litbar**, then install and enable it. It works in the desktop app on Windows, macOS and Linux.
 
-Both change how Obsidian itself looks, not the bar. They are off by default; turn them on in **Settings → Litbar**.
+## More
 
-| Setting | What it does |
-|---|---|
-| Pill tabs | Shows your open tabs as separate rounded boxes instead of tabs joined to the note. |
-| Shaded note header | Makes the row above the note, with its name, slightly darker. |
-
-See the [showcase](docs/SHOWCASE.md) for examples, and for both settings on and off in dark and light mode.
-
-## Installation
-
-Install Litbar from its [official Obsidian page](https://community.obsidian.md/plugins/litbar), or from inside Obsidian:
-
-1. Open **Settings → Community plugins** and select **Browse**.
-2. Search for **Litbar** and select **Install**.
-3. Select **Enable**.
-
-## Customizing
-
-To change the bar itself, edit these files, then turn the plugin off and on:
-
-| To change | Edit |
-|---|---|
-| Buttons and their order | `BUTTONS` in `main.js` |
-| Menu entries | `HEADING_MENU`, `INSERT_MENU` and `CODE_MENU` in `main.js` |
-| Languages in the picker | `LANGUAGES` in `main.js` |
-| Button and bar size | `--litbar-button` and `--litbar-height` in `styles.css` |
-
-Updating the plugin replaces these files, so keep a copy of your changes.
-
-## Known limits
-
-- Formatting that starts on one line and ends on another isn't shown as active.
-- Litbar reads the Markdown itself, so unusual syntax can occasionally differ from what Obsidian shows.
-- Most buttons run Obsidian's built-in commands through an undocumented function, so a future Obsidian update could affect them.
-- The optional tab and header looks restyle Obsidian itself, so an Obsidian update or a custom theme could affect them.
-
-## Reporting issues
-
-Found a bug or have an idea? Check the [existing issues](https://github.com/norbertbakk/litbar/issues) first, then [open a new one](https://github.com/norbertbakk/litbar/issues/new).
-
-For a bug, include:
-
-- What you did, what you expected and what happened.
-- A short piece of Markdown that shows the problem. **Issues are public, so leave out private notes.**
-- Your Litbar version, and the output of **Show debug info** from the command palette.
-- Whether it still happens with the default theme and other plugins turned off.
-
-## Privacy
-
-Litbar makes no network requests and collects no data. It saves only your settings and the code languages you used most recently, in its own plugin folder.
-
-## Development
-
-See [DEVELOPMENT.md](docs/DEVELOPMENT.md).
-
-## License
+- [Guide](docs/GUIDE.md): every button and setting, and the known limits
+- [Discussions](https://github.com/norbertbakk/litbar/discussions): share an idea or ask for a feature
+- [Report a bug](docs/CONTRIBUTING.md#bugs)
+- [Development](docs/DEVELOPMENT.md)
 
 [MIT](LICENSE) © 2026 [Norbert Bakk](https://github.com/norbertbakk)

@@ -5,7 +5,7 @@ Texts and settings for [Litbar's official page](https://community.obsidian.md/pl
 ## Short description
 
 ```text
-A modern, responsive formatting toolbar that follows the Markdown at your cursor.
+A lightweight, modern and responsive formatting toolbar that follows the Markdown at your cursor. Make it your own.
 ```
 
 Same as `description` in `manifest.json`. Keep them identical: at most 250 characters, ending with a period, no emoji.
@@ -15,11 +15,13 @@ Same as `description` in `manifest.json`. Keep them identical: at most 250 chara
 ```text
 Format your notes without memorising Markdown or shortcuts.
 
-Litbar puts a clean, modern toolbar at the top of your note. Make text bold, highlight it, or turn it into a heading, list, checklist, quote or link with a click or two. Add tables, callouts, code blocks and diagrams from a menu instead of typing them out.
+Litbar is a lightweight, modern toolbar at the top of your note. Make text bold, highlight it, or turn it into a heading, list, checklist, quote or link with a click or two. Add tables, callouts, code blocks and diagrams from a menu instead of typing them out.
 
 The buttons respond as you write. Move your cursor to a heading, a list or some bold text, and the toolbar shows you how it's formatted.
 
-It matches your theme, light or dark, and disappears when you're just reading.
+Make it your own. Right-click the toolbar to choose which buttons show their name and which stay small squares, put them in the center or on the left, and add undo and redo. If the buttons don't fit, scroll through them with the arrows.
+
+It matches your theme, light or dark, and disappears when you're just reading. No network requests, no data collection.
 ```
 
 ## Other fields
