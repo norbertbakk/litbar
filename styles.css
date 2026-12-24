@@ -29,19 +29,62 @@
 .litbar {
   display: flex;
   flex: 0 0 var(--litbar-height);
-  align-items: center;
-  justify-content: safe center;
-  gap: min(6px, 1%); /* tightens in narrow panes */
+  container-type: inline-size; /* so the spacing below can follow the bar's width */
   height: var(--litbar-height);
-  padding: 0 min(12px, 2%);
-  overflow: auto hidden; /* very narrow panes scroll sideways */
-  scrollbar-width: none;
   background: var(--background-primary);
   box-shadow: inset 0 -1px 0 var(--litbar-edge);
 }
 
+.litbar-main {
+  position: relative; /* the arrows sit at its ends */
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.litbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: min(6px, 1cqi); /* tightens in narrow panes */
+  height: 100%;
+  padding: 0 min(12px, 2cqi);
+  overflow: auto hidden; /* scrolls sideways when the buttons don't fit */
+  scroll-behavior: smooth;
+  scroll-padding-inline: calc(var(--litbar-button) + 24px); /* keeps focus clear of the arrows */
+  scrollbar-width: none;
+}
+
+.litbar.is-left .litbar-row {
+  justify-content: flex-start;
+}
+
+/* Undo and redo, pinned to the left of the scrolling row. */
+.litbar-history {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: min(6px, 1cqi);
+  padding-left: min(12px, 2cqi);
+}
+
+/* With an equal space on the right, the row stays in the middle of the bar. It
+   moves over only when it would run into undo and redo. */
+.litbar:not(.is-left) .litbar-history {
+  flex: 1 0 0;
+  min-width: max-content;
+}
+
+.litbar:not(.is-left):has(.litbar-history)::after {
+  content: "";
+  flex: 1 999 min(12px, 2cqi); /* matches the padding on the left, but gives way first */
+}
+
+.litbar:not(.is-left) .litbar-history ~ .litbar-main {
+  flex: 0 1 auto;
+}
+
 .litbar-gap {
-  flex: 0 1 4px;
+  width: 4px;
 }
 
 /* The editor fills exactly the space left under the bar. */
@@ -51,12 +94,13 @@
   max-height: calc(100% - var(--litbar-height));
 }
 
-/* Always square. In a narrow pane they shrink together, down to 22px. */
+/* Square by default. In a narrow pane they shrink together, down to 22px. */
 .litbar .litbar-button {
   display: flex;
-  flex: 0 1 var(--litbar-button);
+  flex: 0 1 auto;
   align-items: center;
   justify-content: center;
+  width: var(--litbar-button);
   min-width: 22px;
   height: auto;
   aspect-ratio: 1;
@@ -103,10 +147,149 @@
   stroke-width: 2.25px;
 }
 
+/* Buttons that show their name, turned on one by one in the settings. */
+.litbar .litbar-button.litbar-text {
+  gap: 6px;
+  width: auto;
+  height: var(--litbar-button);
+  aspect-ratio: auto;
+  padding: 0 10px;
+  border-radius: calc(var(--litbar-button) * 0.28);
+  font-size: var(--font-ui-small);
+  white-space: nowrap;
+}
+
+.litbar .litbar-button.litbar-text::after {
+  content: attr(data-label);
+}
+
+.litbar .litbar-button.litbar-text svg {
+  flex: none;
+  width: calc(var(--litbar-button) * 0.54);
+  height: calc(var(--litbar-button) * 0.54);
+}
+
+/* These don't share the row's space, so this follows how its squares shrink. */
+.litbar-history .litbar-button {
+  flex: none;
+  width: clamp(22px, 4.8cqi, var(--litbar-button));
+}
+
+.litbar:has(.litbar-text) .litbar-history .litbar-button {
+  width: var(--litbar-button);
+}
+
+/* Names can't shrink, so next to them nothing does and the bar scrolls instead. */
+.litbar:has(.litbar-text) .litbar-row > * {
+  flex-shrink: 0;
+}
+
+/* The arrows at the ends, fading out the buttons that pass under them. */
+.litbar-scroll {
+  position: absolute;
+  inset-block: 0 1px; /* leaves the bar's bottom edge visible */
+  display: none;
+  align-items: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.litbar-scroll.is-visible {
+  display: flex;
+}
+
+.litbar-scroll.is-left {
+  left: 0;
+  background: linear-gradient(to left, transparent, var(--background-primary) 12px);
+}
+
+.litbar-scroll.is-right {
+  right: 0;
+  background: linear-gradient(to right, transparent, var(--background-primary) 12px);
+}
+
+.litbar-scroll .litbar-button {
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .litbar .litbar-button {
     transition: none;
   }
+
+  .litbar-row {
+    scroll-behavior: auto;
+  }
+}
+
+/* In the settings: Obsidian lines up names and controls at the top. */
+.setting-item:is(.litbar-look, .litbar-compact) {
+  align-items: center;
+}
+
+.setting-item.litbar-compact {
+  --setting-items-padding-y: 10px;
+}
+
+/* In the settings: a chip for each button, lit when it shows its name. */
+.setting-item.litbar-picker {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.litbar-picker .setting-item-control {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.litbar-picker .litbar-chip {
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+
+.litbar-picker .litbar-chip:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.litbar-picker .litbar-chip[aria-pressed="true"] {
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+
+.litbar-picker .litbar-chip:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.litbar-picker .litbar-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* The panel for customizing the bar. Nothing is dimmed, so the bar stays clear. */
+.litbar-panel .modal-bg {
+  background: transparent;
+}
+
+.litbar-panel.is-under-bar {
+  align-items: flex-start;
+}
+
+.litbar-panel.is-under-bar .modal {
+  max-height: calc(100vh - var(--litbar-bottom) - 24px);
+  margin-top: calc(var(--litbar-bottom) + 12px);
+  overflow: auto;
 }
 
 /* Everything below changes Obsidian's own look, only while its setting is on. */
