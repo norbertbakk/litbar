@@ -6,6 +6,18 @@ A modern, responsive formatting toolbar for [Obsidian](https://obsidian.md) that
 
 It sits at the top of the note while you edit and disappears in Reading view.
 
+## Table of contents
+
+- [Features](#features)
+- [Optional settings](#optional-settings)
+- [Installation](#installation)
+- [Customizing](#customizing)
+- [Known limits](#known-limits)
+- [Reporting issues](#reporting-issues)
+- [Privacy](#privacy)
+- [Development](#development)
+- [License](#license)
+
 ## Features
 
 - **Responsive buttons:** put the cursor in bold text and Bold becomes active. Combinations work too, such as inline code inside bold text, or a code block inside a list.
@@ -29,6 +41,11 @@ Both change how Obsidian itself looks, not the bar. They are off by default; tur
 See the [showcase](docs/SHOWCASE.md) for examples, and for both settings on and off in dark and light mode.
 
 ## Installation
+
+> [!NOTE]
+> Litbar is being prepared for release in Obsidian's official community plugins and isn't listed there yet. Until then, use the [local installation](docs/DEVELOPMENT.md#local-installation).
+
+Once it is listed:
 
 1. In Obsidian, open **Settings → Community plugins** and select **Browse**.
 2. Search for **Litbar** and select **Install**.

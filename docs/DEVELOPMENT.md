@@ -6,8 +6,9 @@
 
 ## Local installation
 
-1. Put `main.js`, `manifest.json` and `styles.css` in `<your vault>/.obsidian/plugins/litbar/`.
-2. Restart Obsidian and turn on Litbar in **Settings → Community plugins**.
+1. Download `main.js`, `manifest.json` and `styles.css` from the [releases page](https://github.com/norbertbakk/litbar/releases).
+2. Put them in `<your vault>/.obsidian/plugins/litbar/`.
+3. Restart Obsidian and turn on Litbar in **Settings → Community plugins**.
 
 ## Release process
 
