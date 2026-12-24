@@ -1,0 +1,169 @@
+/* Sizes: change these to resize the bar. */
+.markdown-source-view {
+  --litbar-button: 32px;
+  --litbar-height: 52px;
+}
+
+/* Colours: glassy buttons on the default colour of Obsidian's note header. */
+.litbar {
+  --litbar-edge: rgba(0, 0, 0, 0.08);
+  --litbar-button-top: rgba(255, 255, 255, 0.9);
+  --litbar-button-bottom: rgba(255, 255, 255, 0.3);
+  --litbar-button-hover: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  --litbar-button-edge: rgba(0, 0, 0, 0.16);
+  --litbar-button-shine: rgba(255, 255, 255, 0.9);
+  --litbar-button-shadow: rgba(0, 0, 0, 0.08);
+}
+
+.theme-dark .litbar {
+  --litbar-edge: rgba(255, 255, 255, 0.07);
+  --litbar-button-top: rgba(255, 255, 255, 0.13);
+  --litbar-button-bottom: rgba(255, 255, 255, 0.03);
+  --litbar-button-hover: color-mix(in srgb, var(--interactive-accent) 40%, transparent);
+  --litbar-button-edge: rgba(255, 255, 255, 0.16);
+  --litbar-button-shine: rgba(255, 255, 255, 0.16);
+  --litbar-button-shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* The bar takes up its own space, so the note starts right below it. */
+.litbar {
+  display: flex;
+  flex: 0 0 var(--litbar-height);
+  align-items: center;
+  justify-content: safe center;
+  gap: min(6px, 1%); /* tightens in narrow panes */
+  height: var(--litbar-height);
+  padding: 0 min(12px, 2%);
+  overflow: auto hidden; /* very narrow panes scroll sideways */
+  scrollbar-width: none;
+  background: var(--background-primary);
+  box-shadow: inset 0 -1px 0 var(--litbar-edge);
+}
+
+.litbar-gap {
+  flex: 0 1 4px;
+}
+
+/* The editor fills exactly the space left under the bar. */
+.markdown-source-view > .litbar ~ .cm-editor {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: calc(100% - var(--litbar-height));
+}
+
+/* Always square. In a narrow pane they shrink together, down to 22px. */
+.litbar .litbar-button {
+  display: flex;
+  flex: 0 1 var(--litbar-button);
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 28%;
+  color: var(--text-normal);
+  background: linear-gradient(var(--litbar-button-top), var(--litbar-button-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--litbar-button-shine),
+    0 0 0 0.5px var(--litbar-button-edge),
+    0 1px 3px var(--litbar-button-shadow);
+  transition: transform 150ms ease-out;
+}
+
+.litbar .litbar-button:hover {
+  background: var(--litbar-button-hover);
+}
+
+/* Lit while the cursor is inside that kind of formatting. */
+.litbar .litbar-button.is-active {
+  --litbar-button-shine: rgba(255, 255, 255, 0.3);
+  color: var(--text-on-accent, white);
+  background: var(--interactive-accent);
+}
+
+.litbar .litbar-button.is-active:hover {
+  background: var(--interactive-accent-hover, var(--interactive-accent));
+}
+
+.litbar .litbar-button:active {
+  transform: scale(0.92);
+}
+
+.litbar .litbar-button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.litbar .litbar-button svg {
+  width: 54%;
+  height: 54%;
+  stroke-width: 2.25px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .litbar .litbar-button {
+    transition: none;
+  }
+}
+
+/* Everything below changes Obsidian's own look, only while its setting is on. */
+
+/* Shaded note header. */
+.litbar-shaded-header .workspace-leaf-content[data-type="markdown"] .view-header {
+  background-image: linear-gradient(transparent, rgba(0, 0, 0, 0.06));
+}
+
+.theme-dark.litbar-shaded-header .workspace-leaf-content[data-type="markdown"] .view-header {
+  background-image: linear-gradient(transparent, rgba(0, 0, 0, 0.2));
+}
+
+/* Pill tabs: drop the shape that joins the active tab to
+   the note, and round the box inside it instead. */
+.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container-inner {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header {
+  --tab-divider-color: transparent;
+  padding: 4px 2px; /* the space around each pill */
+  background: none;
+  box-shadow: none;
+}
+
+.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header::before,
+.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header::after {
+  display: none;
+}
+
+.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header-inner {
+  padding-inline: 10px 4px;
+  border-radius: 9px; /* same as Litbar's buttons: 28% of 32px */
+  background: rgba(0, 0, 0, 0.04);
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+
+.theme-dark.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active, :hover) .workspace-tab-header-inner {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* Stays clear of the outline's grey, or the tab looks bigger on hover. */
+.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active):hover .workspace-tab-header-inner {
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--background-primary) 60%, transparent);
+}
+
+.theme-dark.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header:not(.is-active):hover .workspace-tab-header-inner {
+  background: var(--background-primary);
+}
+
+.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background: var(--background-primary);
+}
+
+.theme-dark.litbar-pill-tabs .workspace .mod-root .workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background: color-mix(in srgb, black 30%, var(--background-primary));
+}

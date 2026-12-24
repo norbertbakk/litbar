@@ -1,0 +1,36 @@
+name: Test and release
+
+on:
+  push:
+    branches: [dev]
+    tags: ["*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # moving the release branch needs the history
+      - run: node --test
+      - name: Publish the tagged version
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          version=$(node -p "require('./manifest.json').version")
+          case "$tag" in
+            beta-*) beta=--prerelease ;;
+            "$version") beta= ;;
+            *) echo "::error::Tag $tag doesn't match version $version in manifest.json."; exit 1 ;;
+          esac
+          # Skipped when the release exists, so a failed run can be repeated.
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" $beta --verify-tag --title "$tag" --generate-notes main.js manifest.json styles.css
+          # Last, because Obsidian offers the version it finds on this branch. Betas stay off it.
+          if [ -z "$beta" ]; then git push origin HEAD:refs/heads/release; fi
