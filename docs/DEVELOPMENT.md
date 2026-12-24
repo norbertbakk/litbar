@@ -1,8 +1,28 @@
 # Development
 
-- `main.js` is the source. There is no build step.
+- The source is TypeScript, in `src/`. `pnpm build` checks the types and bundles it into `main.js`, which isn't committed.
 - `dev` is for work and keeps every commit. `release` has one commit per version.
-- Tests: `node --test`. They also run on every push to `dev`.
+- Tests: `pnpm test`. The build and the tests also run on every push to `dev`.
+
+## Building
+
+You need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io).
+
+```
+pnpm install
+pnpm build
+```
+
+While you work, `pnpm build --watch` rebuilds `main.js` on every change, but checks the types only once.
+
+| File | What it has |
+|---|---|
+| `src/main.ts` | The plugin and the bar |
+| `src/buttons.ts` | The buttons and menus |
+| `src/inserts.ts` | What the menu entries put in the note, and the code languages |
+| `src/syntax.ts` | Works out which formatting the cursor is in |
+| `src/settings.ts` | The settings page and the **Customize toolbar** panel |
+| `src/obsidian.d.ts` | Types for the undocumented Obsidian functions Litbar uses |
 
 ## Local installation
 

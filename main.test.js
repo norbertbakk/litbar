@@ -1,15 +1,16 @@
 "use strict";
 
-// Run with: node --test
+// Run with: pnpm test
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const esbuild = require("esbuild");
 
 const read = (file) => fs.readFileSync(path.join(__dirname, file), "utf8");
 
-// "obsidian" only exists inside the app, and main.js exports only the plugin
-// class, so load the source with stand-ins and hand back its inner functions.
+// "obsidian" only exists inside the app, so bundle the source with everything it
+// exports and load that with stand-ins.
 const notices = [];
 const stubs = {
   obsidian: {
@@ -22,12 +23,20 @@ const stubs = {
   },
   "@codemirror/view": {},
 };
+const bundle = esbuild.buildSync({
+  stdin: {
+    contents: ["main", "buttons", "inserts", "settings", "syntax"].map((name) => `export * from "./src/${name}";`).join("\n")
+      + 'export { default as LitbarPlugin } from "./src/main";',
+    resolveDir: __dirname,
+  },
+  bundle: true,
+  format: "cjs",
+  external: Object.keys(stubs),
+  write: false,
+}).outputFiles[0].text;
 const main = {};
-const litbar = new Function("require", "module", `${read("main.js")}
-return {
-  activeSyntax, insertFence, insertDiff, insertLog, insertDiagram, insertDivider,
-  insertFootnote, wrapInKbd, pickCodeBlock, LanguageModal, FLOWCHART, LANGUAGES, LOOKS, hiddenSides,
-};`)((name) => stubs[name], main);
+new Function("require", "module", bundle)((name) => stubs[name], main);
+const litbar = main.exports;
 
 // In the texts below, ‸ is the cursor, and a pair of them is a selection.
 function parse(marked) {
@@ -192,7 +201,7 @@ for (const [place, before] of Object.entries(REFUSED)) {
 test("a button says so when Obsidian refuses its command", () => {
   const press = (command) => {
     const ran = [];
-    const plugin = Object.assign(new main.exports(), {
+    const plugin = Object.assign(new litbar.LitbarPlugin(), {
       app: {
         workspace: { getActiveViewOfType: () => view },
         commands: {
@@ -213,7 +222,7 @@ test("a button says so when Obsidian refuses its command", () => {
 });
 
 test("a tooltip shows the shortcut only if there is one", () => {
-  const plugin = Object.assign(new main.exports(), {
+  const plugin = Object.assign(new litbar.LitbarPlugin(), {
     app: { hotkeyManager: { printHotkeyForCommand: (id) => (id === "bold" ? "⌘ B" : "") } },
   });
   assert.equal(plugin.tooltip({ label: "Bold", command: "bold" }), "Bold (⌘ B)");
@@ -248,7 +257,7 @@ test("the scroll arrows show only where there are more buttons", () => {
 
 test("remembering a language keeps the other settings", async () => {
   let saved;
-  const plugin = Object.assign(new main.exports(), {
+  const plugin = Object.assign(new litbar.LitbarPlugin(), {
     settings: { recentLanguages: ["go", "sql"], pillTabs: true },
     saveData: async (data) => { saved = data; },
   });

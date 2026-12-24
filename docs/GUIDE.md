@@ -52,7 +52,7 @@ For anything the settings don't cover, edit these files, then turn the plugin of
 | Languages in the picker | `LANGUAGES` in `main.js` |
 | Button and bar size | `--litbar-button` and `--litbar-height` in `styles.css` |
 
-Updating the plugin replaces these files, so keep a copy of your changes.
+Updating the plugin replaces these files, so keep a copy of your changes. `main.js` is built from TypeScript: for bigger changes, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Known limits
 
