@@ -227,6 +227,7 @@ module.exports = class LitbarPlugin extends Plugin {
     });
 
     bar.classList.toggle("is-left", this.settings.align === "left");
+    bar.classList.toggle("has-history", this.settings.history);
     if (this.settings.history) {
       const history = bar.createDiv({ cls: `${BAR_CLASS}-history` });
       for (const item of HISTORY_BUTTONS) this.addButton(view, bar, history, item);
@@ -241,7 +242,10 @@ module.exports = class LitbarPlugin extends Plugin {
         continue;
       }
       const button = this.addButton(view, bar, row, item);
-      button.classList.toggle(`${BAR_CLASS}-text`, this.settings.textButtons.includes(item.label));
+      if (this.settings.textButtons.includes(item.label)) {
+        button.classList.add(`${BAR_CLASS}-text`);
+        bar.classList.add("has-text");
+      }
       buttons.push({ button, item, icon: item.icon });
     }
     this.addScrollButtons(main, row);
