@@ -24,6 +24,8 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+      - name: Check against Obsidian's rules
+        run: pnpm lint
       - name: Run tests
         run: pnpm test
 

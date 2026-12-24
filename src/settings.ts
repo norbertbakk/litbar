@@ -1,5 +1,7 @@
 // What can be changed, on the settings page and in the panel under the bar.
-import { App, MarkdownView, Modal, PluginSettingTab, SettingGroup, setIcon } from "obsidian";
+import {
+  App, MarkdownView, Modal, PluginSettingTab, type SettingDefinitionItem, type SettingDefinitionRender, SettingGroup, setIcon,
+} from "obsidian";
 import { BUTTONS } from "./buttons";
 import type LitbarPlugin from "./main";
 
@@ -30,82 +32,93 @@ export const LOOKS = [
   { key: "shadedHeader", cls: "litbar-shaded-header", name: "Shaded note header", desc: "Make the header above the note slightly darker." },
 ] as const;
 
+// These lists also put the settings in Obsidian's settings search.
 export class LitbarSettingTab extends PluginSettingTab {
   constructor(app: App, private plugin: LitbarPlugin) {
     super(app, plugin);
   }
 
-  display() {
-    this.containerEl.empty();
-    const { settings } = this.plugin;
-
-    const header = new SettingGroup(this.containerEl).setHeading("Tabs and header");
-    for (const { key, name, desc } of LOOKS) {
-      header.addSetting((setting) =>
-        setting
-          .setName(name)
-          .setDesc(desc)
-          .setClass(`${BAR_CLASS}-look`)
-          .addToggle((toggle) =>
-            toggle.setValue(settings[key]).onChange(async (on) => {
-              settings[key] = on;
-              this.plugin.applyLooks();
-              await this.plugin.saveData(settings);
-            })
-          )
-      );
-    }
-
-    addToolbarSettings(new SettingGroup(this.containerEl).setHeading("Toolbar"), this.plugin);
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [
+      { type: "group", heading: "Tabs and header", items: lookSettings(this.plugin) },
+      { type: "group", heading: "Toolbar", items: toolbarSettings(this.plugin) },
+    ];
   }
 }
 
+function lookSettings(plugin: LitbarPlugin): SettingDefinitionRender[] {
+  return LOOKS.map(({ key, name, desc }) => ({
+    name,
+    desc,
+    render: (setting) => {
+      setting.setClass(`${BAR_CLASS}-look`).addToggle((toggle) =>
+        toggle.setValue(plugin.settings[key]).onChange(async (on) => {
+          plugin.settings[key] = on;
+          plugin.applyLooks();
+          await plugin.saveData(plugin.settings);
+        })
+      );
+    },
+  }));
+}
+
 // The toolbar's own settings, for both the settings page and the panel.
-function addToolbarSettings(group: SettingGroup, plugin: LitbarPlugin) {
+function toolbarSettings(plugin: LitbarPlugin): SettingDefinitionRender[] {
   const { settings } = plugin;
   const saveBar = async () => {
     plugin.removeBars();
     plugin.refreshBars();
     await plugin.saveData(settings);
   };
-  group.addSetting((setting) =>
-    setting.setName("Alignment").setClass(`${BAR_CLASS}-compact`).addDropdown((dropdown) =>
-      dropdown
-        .addOptions({ center: "Center", left: "Left" })
-        .setValue(settings.align)
-        .onChange((align) => {
-          settings.align = align as Settings["align"];
-          return saveBar();
-        })
-    )
-  );
-  group.addSetting((setting) =>
-    setting.setName("Undo and redo buttons").setClass(`${BAR_CLASS}-compact`).addToggle((toggle) =>
-      toggle.setValue(settings.history).onChange((on) => {
-        settings.history = on;
-        return saveBar();
-      })
-    )
-  );
-  group.addSetting((setting) => {
-    setting.setName("Full-width buttons").setClass(`${BAR_CLASS}-picker`);
-    setting.controlEl.setAttrs({ role: "group", "aria-label": "Full-width buttons" });
-    for (const { icon, label } of BUTTONS.filter((item) => item !== null)) {
-      const chip = setting.controlEl.createEl("button", {
-        cls: `${BAR_CLASS}-chip`,
-        attr: { type: "button", "aria-pressed": String(settings.textButtons.includes(label)) },
-      });
-      setIcon(chip, icon);
-      chip.appendText(label);
-      chip.addEventListener("click", () => {
-        const others = settings.textButtons.filter((name) => name !== label);
-        const on = others.length === settings.textButtons.length;
-        settings.textButtons = on ? [...others, label] : others;
-        chip.setAttribute("aria-pressed", String(on));
-        void saveBar();
-      });
-    }
-  });
+  return [
+    {
+      name: "Alignment",
+      render: (setting) => {
+        setting.setClass(`${BAR_CLASS}-compact`).addDropdown((dropdown) =>
+          dropdown
+            .addOptions({ center: "Center", left: "Left" })
+            .setValue(settings.align)
+            .onChange((align) => {
+              settings.align = align as Settings["align"];
+              return saveBar();
+            })
+        );
+      },
+    },
+    {
+      name: "Undo and redo buttons",
+      render: (setting) => {
+        setting.setClass(`${BAR_CLASS}-compact`).addToggle((toggle) =>
+          toggle.setValue(settings.history).onChange((on) => {
+            settings.history = on;
+            return saveBar();
+          })
+        );
+      },
+    },
+    {
+      name: "Full-width buttons",
+      render: ({ controlEl, settingEl }) => {
+        settingEl.addClass(`${BAR_CLASS}-picker`);
+        controlEl.setAttrs({ role: "group", "aria-label": "Full-width buttons" });
+        for (const { icon, label } of BUTTONS.filter((item) => item !== null)) {
+          const chip = controlEl.createEl("button", {
+            cls: `${BAR_CLASS}-chip`,
+            attr: { type: "button", "aria-pressed": String(settings.textButtons.includes(label)) },
+          });
+          setIcon(chip, icon);
+          chip.appendText(label);
+          chip.addEventListener("click", () => {
+            const others = settings.textButtons.filter((name) => name !== label);
+            const on = others.length === settings.textButtons.length;
+            settings.textButtons = on ? [...others, label] : others;
+            chip.setAttribute("aria-pressed", String(on));
+            void saveBar();
+          });
+        }
+      },
+    },
+  ];
 }
 
 // The same settings right under the bar, to see each change as it's made.
@@ -130,6 +143,9 @@ export class ToolbarPanel extends Modal {
       this.containerEl.addClass("is-under-bar");
       this.containerEl.style.setProperty("--litbar-bottom", `${bar.bottom}px`);
     }
-    addToolbarSettings(new SettingGroup(this.contentEl), this.plugin);
+    const group = new SettingGroup(this.contentEl);
+    for (const { name, render } of toolbarSettings(this.plugin)) {
+      group.addSetting((setting) => void render(setting.setName(name), group));
+    }
   }
 }

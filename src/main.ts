@@ -209,7 +209,8 @@ export default class LitbarPlugin extends Plugin {
     row.addEventListener("scroll", update);
     // Tabbing to a button that is partly hidden doesn't scroll to it by itself.
     row.addEventListener("focusin", (event) => (event.target as Element).scrollIntoView({ block: "nearest", inline: "nearest" }));
-    new ResizeObserver(update).observe(row); // also runs once right away
+    // Also runs once right away. Waits a frame, or the browser reports a resize loop.
+    new ResizeObserver(() => row.win.requestAnimationFrame(update)).observe(row);
   }
 
   openMenu(view: MarkdownView, button: HTMLElement, entries: (Item | null)[], active: Set<string>) {

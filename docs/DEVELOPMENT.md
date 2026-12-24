@@ -2,7 +2,8 @@
 
 - The source is TypeScript, in `src/`. `pnpm build` checks the types and bundles it into `main.js`, which isn't committed.
 - `dev` is for work and keeps every commit. `release` has one commit per version.
-- Tests: `pnpm test`. The build and the tests also run on every push to `dev`.
+- Tests: `pnpm test`. Obsidian's lint rules: `pnpm lint`. Both also run on every push to `dev`, after a build.
+- The lint warns about `document.body` and pop-out windows. That's fine: Obsidian copies the body's classes to them.
 
 ## Building
 
@@ -32,7 +33,7 @@ While you work, `pnpm build --watch` rebuilds `main.js` on every change, but che
 
 ## Release process
 
-1. Raise `version` in `manifest.json`. If `minAppVersion` changed, add it to `versions.json`.
+1. Raise `version` in `manifest.json` (`package.json` has none on purpose). If `minAppVersion` changed, add it to `versions.json`.
 2. Commit, tag and push:
 
    ```
