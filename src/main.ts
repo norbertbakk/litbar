@@ -21,7 +21,7 @@ export default class LitbarPlugin extends Plugin {
     this.addSettingTab(new LitbarSettingTab(this.app, this));
     this.addCommand({
       id: "customize-toolbar",
-      name: "Customize toolbar",
+      name: "Customise",
       callback: () => new ToolbarPanel(this.app, this).open(),
     });
 
@@ -129,7 +129,7 @@ export default class LitbarPlugin extends Plugin {
       new Menu()
         .addItem((menuItem) =>
           menuItem
-            .setTitle("Customize toolbar")
+            .setTitle("Customise")
             .setIcon("sliders-horizontal")
             .onClick(() => new ToolbarPanel(this.app, this).open())
         )

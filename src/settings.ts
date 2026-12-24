@@ -39,11 +39,16 @@ export class LitbarSettingTab extends PluginSettingTab {
   }
 
   getSettingDefinitions(): SettingDefinitionItem[] {
-    return [
-      { type: "group", heading: "Tabs and header", items: lookSettings(this.plugin) },
-      { type: "group", heading: "Toolbar", items: toolbarSettings(this.plugin) },
-    ];
+    return settingGroups(this.plugin);
   }
+}
+
+// For both the settings page and the panel.
+function settingGroups(plugin: LitbarPlugin) {
+  return [
+    { type: "group" as const, heading: "Customise toolbar", items: toolbarSettings(plugin) },
+    { type: "group" as const, heading: "Customise tabs and header", items: lookSettings(plugin) },
+  ];
 }
 
 function lookSettings(plugin: LitbarPlugin): SettingDefinitionRender[] {
@@ -62,7 +67,6 @@ function lookSettings(plugin: LitbarPlugin): SettingDefinitionRender[] {
   }));
 }
 
-// The toolbar's own settings, for both the settings page and the panel.
 function toolbarSettings(plugin: LitbarPlugin): SettingDefinitionRender[] {
   const { settings } = plugin;
   const saveBar = async () => {
@@ -76,7 +80,7 @@ function toolbarSettings(plugin: LitbarPlugin): SettingDefinitionRender[] {
       render: (setting) => {
         setting.setClass(`${BAR_CLASS}-compact`).addDropdown((dropdown) =>
           dropdown
-            .addOptions({ center: "Center", left: "Left" })
+            .addOptions({ center: "Centre", left: "Left" })
             .setValue(settings.align)
             .onChange((align) => {
               settings.align = align as Settings["align"];
@@ -135,7 +139,7 @@ export class ToolbarPanel extends Modal {
   }
 
   onOpen() {
-    this.setTitle("Customize toolbar");
+    this.setTitle("Customise");
     this.containerEl.addClass(`${BAR_CLASS}-panel`);
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     const bar = view?.containerEl.querySelector(`.${BAR_CLASS}`)?.getBoundingClientRect();
@@ -143,9 +147,11 @@ export class ToolbarPanel extends Modal {
       this.containerEl.addClass("is-under-bar");
       this.containerEl.style.setProperty("--litbar-bottom", `${bar.bottom}px`);
     }
-    const group = new SettingGroup(this.contentEl);
-    for (const { name, render } of toolbarSettings(this.plugin)) {
-      group.addSetting((setting) => void render(setting.setName(name), group));
+    for (const { heading, items } of settingGroups(this.plugin)) {
+      const group = new SettingGroup(this.contentEl).setHeading(heading);
+      for (const { name, desc = "", render } of items) {
+        group.addSetting((setting) => void render(setting.setName(name).setDesc(desc), group));
+      }
     }
   }
 }

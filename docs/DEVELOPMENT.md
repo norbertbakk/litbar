@@ -22,7 +22,7 @@ While you work, `pnpm build --watch` rebuilds `main.js` on every change, but che
 | `src/buttons.ts` | The buttons and menus |
 | `src/inserts.ts` | What the menu entries put in the note, and the code languages |
 | `src/syntax.ts` | Works out which formatting the cursor is in |
-| `src/settings.ts` | The settings page and the **Customize toolbar** panel |
+| `src/settings.ts` | The settings page and the **Customise** panel |
 | `src/obsidian.d.ts` | Types for the undocumented Obsidian functions Litbar uses |
 
 ## Local installation
