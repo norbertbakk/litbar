@@ -5,4 +5,6 @@ import { defineConfig } from "eslint/config";
 export default defineConfig([
   ...obsidianmd.configs.recommended,
   { files: ["src/**/*.ts"], languageOptions: { parserOptions: { project: "./tsconfig.json" } } },
+  // Only a warning by default, but the review counts it as an error.
+  { files: ["manifest.json"], rules: { "obsidianmd/validate-manifest": "error" } },
 ]);

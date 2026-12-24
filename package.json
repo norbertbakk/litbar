@@ -5,7 +5,7 @@
   "packageManager": "pnpm@12.28.0",
   "scripts": {
     "build": "tsc && esbuild src/main.ts --bundle --format=cjs --target=es2022 --external:obsidian --external:@codemirror/view --outfile=main.js",
-    "lint": "eslint src",
+    "lint": "eslint src manifest.json LICENSE",
     "test": "node --test"
   },
   "devDependencies": {
