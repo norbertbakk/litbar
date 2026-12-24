@@ -5,10 +5,10 @@ Texts and settings for [Litbar's official page](https://community.obsidian.md/pl
 ## Short description
 
 ```text
-A lightweight reactive toolbar for Obsidian.
+A lightweight reactive toolbar for formatting your notes.
 ```
 
-Same as `description` in `manifest.json`. Keep them identical: at most 250 characters, ending with a period, no emoji.
+Same as `description` in `manifest.json`. Keep them identical: at most 250 characters, ending with a period, no emoji, and without the word "Obsidian".
 
 ## Long description
 

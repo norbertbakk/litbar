@@ -18,19 +18,19 @@
 
 ## Settings
 
-Right-click anywhere on the toolbar and pick **Customize toolbar** to change it while you look at it. The same command is in the command palette. All settings are in **Settings → Litbar**.
+Right-click anywhere on the toolbar and pick **Customise** to change things while you look at them. The same command is in the command palette. The settings are also in **Settings → Litbar**.
 
-![The Customize toolbar panel under the bar](../media/own-panel.png)
+![The Customise panel under the bar](../media/own-panel.png)
 
-### Toolbar
+### Customise toolbar
 
 | Setting | What it does |
 |---|---|
-| Alignment | Puts the buttons in the center of the bar (the default) or on the left. |
+| Alignment | Puts the buttons in the centre of the bar (the default) or on the left. |
 | Undo and redo buttons | Adds both at the far left of the bar, whatever the alignment. Off by default. |
 | Full-width buttons | The buttons you pick show their name next to the icon, instead of a square with only the icon. |
 
-### Tabs and header
+### Customise tabs and header
 
 These change how Obsidian itself looks, not the bar, and are off by default.
 
@@ -52,7 +52,7 @@ For anything the settings don't cover, edit these files, then turn the plugin of
 | Languages in the picker | `LANGUAGES` in `main.js` |
 | Button and bar size | `--litbar-button` and `--litbar-height` in `styles.css` |
 
-Updating the plugin replaces these files, so keep a copy of your changes.
+Updating the plugin replaces these files, so keep a copy of your changes. `main.js` is built from TypeScript: for bigger changes, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Known limits
 
