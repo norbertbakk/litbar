@@ -27,9 +27,11 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      id-token: write # to sign the release files
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
-    # Finished steps do nothing the second time, so a failed run can be repeated.
+    # Every step can safely run twice, so a failed run can be repeated.
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,6 +45,15 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in manifest.json."
             exit 1
           fi
+
+      # Lets anyone verify that the release files come from this repository.
+      - name: Sign release files
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
 
       # Every commit since the last version, or since the last tag for a beta.
       - name: Write release notes
