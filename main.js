@@ -1,6 +1,6 @@
 "use strict";
 
-const { MarkdownView, Menu, Notice, Plugin, PluginSettingTab, Setting, SuggestModal, setIcon } = require("obsidian");
+const { MarkdownView, Menu, Modal, Notice, Platform, Plugin, PluginSettingTab, SettingGroup, SuggestModal, setIcon } = require("obsidian");
 const { EditorView } = require("@codemirror/view");
 
 const BAR_CLASS = "litbar";
@@ -89,11 +89,31 @@ const BUTTONS = [
   { icon: "terminal", label: "Code tools", menu: CODE_MENU },
 ];
 
+// Optional, and always at the far left. They don't scroll with the others.
+// They aren't Obsidian commands, so their shortcuts are written out here.
+const HISTORY_BUTTONS = [
+  { icon: "undo-2", label: "Undo", action: (editor) => editor.undo(), hotkey: Platform.isMacOS ? "⌘ Z" : "Ctrl + Z" },
+  { icon: "redo-2", label: "Redo", action: (editor) => editor.redo(), hotkey: Platform.isMacOS ? "⌘ ⇧ Z" : "Ctrl + Y" },
+];
+
 module.exports = class LitbarPlugin extends Plugin {
   async onload() {
-    this.settings = { recentLanguages: [], pillTabs: false, shadedHeader: false, ...(await this.loadData()) };
+    this.settings = {
+      recentLanguages: [],
+      pillTabs: false,
+      shadedHeader: false,
+      align: "center",
+      history: false,
+      textButtons: [], // labels of the buttons that show their name
+      ...(await this.loadData()),
+    };
     this.applyLooks();
     this.addSettingTab(new LitbarSettingTab(this.app, this));
+    this.addCommand({
+      id: "customize-toolbar",
+      name: "Customize toolbar",
+      callback: () => new ToolbarPanel(this.app, this).open(),
+    });
 
     this.bars = new WeakMap(); // bar element -> its buttons and the syntax now lit
 
@@ -113,6 +133,10 @@ module.exports = class LitbarPlugin extends Plugin {
 
   onunload() {
     document.body.classList.remove(...LOOKS.map((look) => look.cls));
+    this.removeBars();
+  }
+
+  removeBars() {
     for (const { view } of this.app.workspace.getLeavesOfType("markdown")) {
       view.containerEl.querySelector(`.${BAR_CLASS}`)?.remove();
     }
@@ -189,26 +213,89 @@ module.exports = class LitbarPlugin extends Plugin {
     // Keeps the cursor and selection in the note when a button is clicked.
     bar.addEventListener("mousedown", (event) => event.preventDefault());
 
+    bar.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      this.app.workspace.setActiveLeaf(view.leaf, { focus: true }); // the panel opens under the active bar
+      new Menu()
+        .addItem((menuItem) =>
+          menuItem
+            .setTitle("Customize toolbar")
+            .setIcon("sliders-horizontal")
+            .onClick(() => new ToolbarPanel(this.app, this).open())
+        )
+        .showAtMouseEvent(event);
+    });
+
+    bar.classList.toggle("is-left", this.settings.align === "left");
+    if (this.settings.history) {
+      const history = bar.createDiv({ cls: `${BAR_CLASS}-history` });
+      for (const item of HISTORY_BUTTONS) this.addButton(view, bar, history, item);
+    }
+    const main = bar.createDiv({ cls: `${BAR_CLASS}-main` });
+    const row = main.createDiv({ cls: `${BAR_CLASS}-row` });
+
     const buttons = [];
     for (const item of BUTTONS) {
       if (!item) {
-        bar.createDiv({ cls: `${BAR_CLASS}-gap` });
+        row.createDiv({ cls: `${BAR_CLASS}-gap` });
         continue;
       }
-      const button = bar.createEl("button", {
-        cls: `clickable-icon ${BAR_CLASS}-button`,
-        attr: { type: "button", "aria-label": item.label },
-      });
-      setIcon(button, item.icon);
+      const button = this.addButton(view, bar, row, item);
+      button.classList.toggle(`${BAR_CLASS}-text`, this.settings.textButtons.includes(item.label));
       buttons.push({ button, item, icon: item.icon });
-      if (item.menu) button.setAttribute("aria-haspopup", "menu");
-      button.addEventListener("click", () => {
-        if (item.menu) this.openMenu(view, button, item.menu, this.bars.get(bar).active);
-        else this.run(view, item);
-      });
     }
+    this.addScrollButtons(main, row);
     this.bars.set(bar, { buttons, active: new Set() });
     return bar;
+  }
+
+  addButton(view, bar, parent, item) {
+    const button = parent.createEl("button", {
+      cls: `clickable-icon ${BAR_CLASS}-button`,
+      attr: { type: "button", "data-label": item.label },
+    });
+    // Obsidian shows this when you hover. Set again each time, as shortcuts can change.
+    const setTooltip = () => button.setAttribute("aria-label", this.tooltip(item));
+    setTooltip();
+    button.addEventListener("pointerenter", setTooltip);
+    setIcon(button, item.icon);
+    if (item.menu) button.setAttribute("aria-haspopup", "menu");
+    button.addEventListener("click", () => {
+      if (item.menu) this.openMenu(view, button, item.menu, this.bars.get(bar).active);
+      else this.run(view, item);
+    });
+    return button;
+  }
+
+  // The button's name, with its shortcut if it has one: Bold (⌘ B).
+  tooltip({ label, command, hotkey }) {
+    const keys = hotkey || (command && this.app.hotkeyManager?.printHotkeyForCommand?.(command));
+    return keys ? `${label} (${keys})` : label;
+  }
+
+  // An arrow at each end of the row, shown while there are more buttons that way.
+  addScrollButtons(main, row) {
+    const arrows = ["left", "right"].map((side) => {
+      const arrow = main.createDiv({ cls: `${BAR_CLASS}-scroll is-${side}` });
+      const button = arrow.createEl("button", {
+        cls: `clickable-icon ${BAR_CLASS}-button`,
+        // Tab skips the arrows, because it scrolls to each button anyway.
+        attr: { type: "button", "aria-label": "Show more buttons", tabindex: "-1" },
+      });
+      setIcon(button, `chevron-${side}`);
+      button.addEventListener("click", () => {
+        row.scrollBy({ left: (side === "left" ? -0.5 : 0.5) * row.clientWidth });
+      });
+      return arrow;
+    });
+    const update = () => {
+      const more = hiddenSides(row, getComputedStyle(row).direction === "rtl");
+      arrows.forEach((arrow, i) => arrow.classList.toggle("is-visible", more[i]));
+    };
+    row.addEventListener("scroll", update);
+    // Tabbing to a button that is partly hidden doesn't scroll to it by itself.
+    row.addEventListener("focusin", (event) => event.target.scrollIntoView({ block: "nearest", inline: "nearest" }));
+    new ResizeObserver(update).observe(row); // also runs once right away
   }
 
   openMenu(view, button, entries, active) {
@@ -262,6 +349,13 @@ module.exports = class LitbarPlugin extends Plugin {
   }
 };
 
+// Whether a scrolling row has more to show on its [left, right].
+function hiddenSides({ scrollLeft, scrollWidth, clientWidth }, isRtl) {
+  const max = scrollWidth - clientWidth;
+  const left = isRtl ? max + scrollLeft : scrollLeft; // right-to-left counts down from 0
+  return [left > 1, left < max - 1]; // zoomed screens can stop a fraction short
+}
+
 class LitbarSettingTab extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
@@ -271,18 +365,100 @@ class LitbarSettingTab extends PluginSettingTab {
   display() {
     this.containerEl.empty();
     const { settings } = this.plugin;
+
+    const header = new SettingGroup(this.containerEl).setHeading("Tabs and header");
     for (const { key, name, desc } of LOOKS) {
-      new Setting(this.containerEl)
-        .setName(name)
-        .setDesc(desc)
-        .addToggle((toggle) =>
-          toggle.setValue(settings[key]).onChange(async (on) => {
-            settings[key] = on;
-            this.plugin.applyLooks();
-            await this.plugin.saveData(settings);
-          })
-        );
+      header.addSetting((setting) =>
+        setting
+          .setName(name)
+          .setDesc(desc)
+          .setClass(`${BAR_CLASS}-look`)
+          .addToggle((toggle) =>
+            toggle.setValue(settings[key]).onChange(async (on) => {
+              settings[key] = on;
+              this.plugin.applyLooks();
+              await this.plugin.saveData(settings);
+            })
+          )
+      );
     }
+
+    addToolbarSettings(new SettingGroup(this.containerEl).setHeading("Toolbar"), this.plugin);
+  }
+}
+
+// The toolbar's own settings, for both the settings page and the panel.
+function addToolbarSettings(group, plugin) {
+  const { settings } = plugin;
+  const saveBar = async () => {
+    plugin.removeBars();
+    plugin.refreshBars();
+    await plugin.saveData(settings);
+  };
+  group.addSetting((setting) =>
+    setting.setName("Alignment").setClass(`${BAR_CLASS}-compact`).addDropdown((dropdown) =>
+      dropdown
+        .addOptions({ center: "Center", left: "Left" })
+        .setValue(settings.align)
+        .onChange((align) => {
+          settings.align = align;
+          return saveBar();
+        })
+    )
+  );
+  group.addSetting((setting) =>
+    setting.setName("Undo and redo buttons").setClass(`${BAR_CLASS}-compact`).addToggle((toggle) =>
+      toggle.setValue(settings.history).onChange((on) => {
+        settings.history = on;
+        return saveBar();
+      })
+    )
+  );
+  group.addSetting((setting) => {
+    setting.setName("Full-width buttons").setClass(`${BAR_CLASS}-picker`);
+    setting.controlEl.setAttrs({ role: "group", "aria-label": "Full-width buttons" });
+    for (const { icon, label } of BUTTONS.filter(Boolean)) {
+      const chip = setting.controlEl.createEl("button", {
+        cls: `${BAR_CLASS}-chip`,
+        attr: { type: "button", "aria-pressed": String(settings.textButtons.includes(label)) },
+      });
+      setIcon(chip, icon);
+      chip.appendText(label);
+      chip.addEventListener("click", () => {
+        const others = settings.textButtons.filter((name) => name !== label);
+        const on = others.length === settings.textButtons.length;
+        settings.textButtons = on ? [...others, label] : others;
+        chip.setAttribute("aria-pressed", String(on));
+        return saveBar();
+      });
+    }
+  });
+}
+
+// The same settings right under the bar, to see each change as it's made.
+class ToolbarPanel extends Modal {
+  constructor(app, plugin) {
+    super(app);
+    this.plugin = plugin;
+  }
+
+  open() {
+    super.open();
+    // Obsidian focuses the first setting, which looks as if it was picked. Tab still starts there.
+    this.modalEl.tabIndex = -1;
+    this.modalEl.focus();
+  }
+
+  onOpen() {
+    this.setTitle("Customize toolbar");
+    this.containerEl.addClass(`${BAR_CLASS}-panel`);
+    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+    const bar = view?.containerEl.querySelector(`.${BAR_CLASS}`)?.getBoundingClientRect();
+    if (bar?.height) { // there's no bar in Reading view, so the panel stays in the middle
+      this.containerEl.addClass("is-under-bar");
+      this.containerEl.style.setProperty("--litbar-bottom", `${bar.bottom}px`);
+    }
+    addToolbarSettings(new SettingGroup(this.contentEl), this.plugin);
   }
 }
 

@@ -15,6 +15,8 @@ const stubs = {
   obsidian: {
     Plugin: class {},
     PluginSettingTab: class {},
+    Modal: class {},
+    Platform: { isMacOS: true },
     SuggestModal: class { setPlaceholder() {} },
     Notice: class { constructor(message) { notices.push(message); } },
   },
@@ -24,7 +26,7 @@ const main = {};
 const litbar = new Function("require", "module", `${read("main.js")}
 return {
   activeSyntax, insertFence, insertDiff, insertLog, insertDiagram, insertDivider,
-  insertFootnote, wrapInKbd, pickCodeBlock, LanguageModal, FLOWCHART, LANGUAGES, LOOKS,
+  insertFootnote, wrapInKbd, pickCodeBlock, LanguageModal, FLOWCHART, LANGUAGES, LOOKS, hiddenSides,
 };`)((name) => stubs[name], main);
 
 // In the texts below, ‸ is the cursor, and a pair of them is a selection.
@@ -210,6 +212,18 @@ test("a button says so when Obsidian refuses its command", () => {
   assert.deepEqual(press(undefined), [0, "Quote isn't available here."]);
 });
 
+test("a tooltip shows the shortcut only if there is one", () => {
+  const plugin = Object.assign(new main.exports(), {
+    app: { hotkeyManager: { printHotkeyForCommand: (id) => (id === "bold" ? "⌘ B" : "") } },
+  });
+  assert.equal(plugin.tooltip({ label: "Bold", command: "bold" }), "Bold (⌘ B)");
+  assert.equal(plugin.tooltip({ label: "Quote", command: "quote" }), "Quote");
+  assert.equal(plugin.tooltip({ label: "Insert", menu: [] }), "Insert");
+  assert.equal(plugin.tooltip({ label: "Undo", hotkey: "⌘ Z" }), "Undo (⌘ Z)");
+  plugin.app = {}; // the function is undocumented, so it could disappear
+  assert.equal(plugin.tooltip({ label: "Bold", command: "bold" }), "Bold");
+});
+
 test("the language picker offers an exact match first", () => {
   const picker = new litbar.LanguageModal(null, litbar.LANGUAGES);
   assert.deepEqual(picker.getSuggestions("java"), ["java", "javascript"]);
@@ -219,6 +233,17 @@ test("the language picker offers an exact match first", () => {
 
 test("every optional look has its styling", () => {
   for (const { cls } of litbar.LOOKS) assert.ok(read("styles.css").includes(`.${cls} `), cls);
+});
+
+test("the scroll arrows show only where there are more buttons", () => {
+  const sides = (scrollLeft, isRtl, scrollWidth = 500) =>
+    litbar.hiddenSides({ scrollLeft, scrollWidth, clientWidth: 300 }, isRtl);
+  assert.deepEqual(sides(0, false, 300), [false, false]);
+  assert.deepEqual(sides(0, false), [false, true]);
+  assert.deepEqual(sides(100, false), [true, true]);
+  assert.deepEqual(sides(199.5, false), [true, false]);
+  assert.deepEqual(sides(0, true), [true, false]);
+  assert.deepEqual(sides(-200, true), [false, true]);
 });
 
 test("remembering a language keeps the other settings", async () => {
