@@ -1,12 +1,14 @@
 # Litbar
 
-A formatting bar for [Obsidian](https://obsidian.md) whose buttons light up to match the Markdown at your cursor.
+![Litbar in dark mode, with Bold and Bullet list active](media/cover.png)
+
+A modern, responsive formatting toolbar for [Obsidian](https://obsidian.md) that follows the Markdown at your cursor.
 
 It sits at the top of the note while you edit and disappears in Reading view.
 
 ## Features
 
-- **Lit buttons:** put the cursor in bold text and Bold lights up. Combinations work too, such as inline code inside bold text, or a code block inside a list.
+- **Responsive buttons:** put the cursor in bold text and Bold becomes active. Combinations work too, such as inline code inside bold text, or a code block inside a list.
 - **One-click formatting:** bold, italic, strikethrough, highlight, inline code, lists, checklists, quotes, links and note links.
 - **Heading menu:** the button shows the current level, such as H2.
 - **Insert menu:** table, callout, embed, comment, footnote and divider.
@@ -23,6 +25,8 @@ Both change how Obsidian itself looks, not the bar. They are off by default; tur
 |---|---|
 | Pill tabs | Shows your open tabs as separate rounded boxes instead of tabs joined to the note. |
 | Shaded note header | Makes the row above the note, with its name, slightly darker. |
+
+See the [showcase](docs/SHOWCASE.md) for examples, and for both settings on and off in dark and light mode.
 
 ## Installation
 
@@ -45,7 +49,7 @@ Updating the plugin replaces these files, so keep a copy of your changes.
 
 ## Known limits
 
-- Formatting that starts on one line and ends on another doesn't light up.
+- Formatting that starts on one line and ends on another isn't shown as active.
 - Litbar reads the Markdown itself, so unusual syntax can occasionally differ from what Obsidian shows.
 - Most buttons run Obsidian's built-in commands through an undocumented function, so a future Obsidian update could affect them.
 - The optional tab and header looks restyle Obsidian itself, so an Obsidian update or a custom theme could affect them.

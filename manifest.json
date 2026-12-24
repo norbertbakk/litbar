@@ -3,7 +3,7 @@
   "name": "Litbar",
   "version": "0.1.0",
   "minAppVersion": "1.16.2",
-  "description": "A formatting bar whose buttons light up to match the Markdown at your cursor.",
+  "description": "A modern, responsive formatting toolbar that follows the Markdown at your cursor.",
   "author": "Norbert Bakk",
   "authorUrl": "https://github.com/norbertbakk",
   "isDesktopOnly": true
