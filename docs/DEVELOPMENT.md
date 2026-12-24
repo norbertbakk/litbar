@@ -20,7 +20,7 @@
    git push --atomic origin dev 1.0.1
    ```
 
-3. GitHub runs the tests, publishes the release with a list of its commits, and opens a PR into `release`.
-4. Merge the PR with **Squash and merge**. Obsidian then offers the version.
+3. GitHub runs the tests, signs and publishes the release with a list of its commits, and opens a PR into `release`.
+4. Merge the PR with **Rebase and merge**. Obsidian then offers the version.
 
 Betas use a tag such as `beta-1`. They are published as a pre-release, without a PR. `version` must still be `x.y.z` and lower than the full release, such as `0.1.0`.
