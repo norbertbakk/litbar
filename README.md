@@ -42,12 +42,9 @@ See the [showcase](docs/SHOWCASE.md) for examples, and for both settings on and 
 
 ## Installation
 
-> [!NOTE]
-> Litbar is being prepared for release in Obsidian's official community plugins and isn't listed there yet. Until then, use the [local installation](docs/DEVELOPMENT.md#local-installation).
+Install Litbar from its [official Obsidian page](https://community.obsidian.md/plugins/litbar), or from inside Obsidian:
 
-Once it is listed:
-
-1. In Obsidian, open **Settings → Community plugins** and select **Browse**.
+1. Open **Settings → Community plugins** and select **Browse**.
 2. Search for **Litbar** and select **Install**.
 3. Select **Enable**.
 
