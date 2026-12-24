@@ -18,7 +18,7 @@ Or show every name, aligned to the left. When the buttons don't fit, an arrow sc
 
 Right-click the toolbar to change it while you look at it.
 
-![The Customize toolbar panel under the bar](../media/own-panel.png)
+![The Customise panel under the bar](../media/own-panel.png)
 
 The same options are on the settings page.
 

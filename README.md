@@ -6,7 +6,7 @@
 
 Litbar is a lightweight, modern toolbar for [Obsidian](https://obsidian.md). It sits at the top of your note, shows how the text at your cursor is formatted, and disappears when you're just reading.
 
-![Demo: buttons light up as the cursor moves, Highlight is applied with a click, a timeline is added from the Code menu, and the toolbar is customized with a right-click](media/demo.gif)
+![Demo: buttons light up as the cursor moves, Highlight is applied with a click, a timeline is added from the Code menu, and the toolbar is customised with a right-click](media/demo.gif)
 
 ## Why Litbar
 
