@@ -187,6 +187,29 @@ for (const [place, before] of Object.entries(REFUSED)) {
   });
 }
 
+test("a button says so when Obsidian refuses its command", () => {
+  const press = (command) => {
+    const ran = [];
+    const plugin = Object.assign(new main.exports(), {
+      app: {
+        workspace: { getActiveViewOfType: () => view },
+        commands: {
+          findCommand: () => command,
+          executeCommandById: (id) => command !== undefined && ran.push(id) > 0,
+        },
+      },
+    });
+    notices.length = 0;
+    plugin.run(view, { label: "Quote", command: "quote" });
+    return [ran.length, ...notices];
+  };
+  const view = { editor: { hasFocus: () => true } };
+  assert.deepEqual(press({ checkCallback: () => true }), [1]);
+  assert.deepEqual(press({}), [1]);
+  assert.deepEqual(press({ checkCallback: () => undefined }), [0, "Quote isn't available here."]);
+  assert.deepEqual(press(undefined), [0, "Quote isn't available here."]);
+});
+
 test("the language picker offers an exact match first", () => {
   const picker = new litbar.LanguageModal(null, litbar.LANGUAGES);
   assert.deepEqual(picker.getSuggestions("java"), ["java", "javascript"]);
