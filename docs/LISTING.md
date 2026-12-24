@@ -5,7 +5,7 @@ Texts and settings for [Litbar's official page](https://community.obsidian.md/pl
 ## Short description
 
 ```text
-A lightweight, modern and responsive formatting toolbar that follows the Markdown at your cursor. Make it your own.
+A lightweight reactive toolbar for Obsidian.
 ```
 
 Same as `description` in `manifest.json`. Keep them identical: at most 250 characters, ending with a period, no emoji.
