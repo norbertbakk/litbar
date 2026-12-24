@@ -240,7 +240,13 @@ module.exports = class LitbarPlugin extends Plugin {
 
     if (item.action) {
       item.action(view.editor, this);
-    } else if (!this.app.commands.executeCommandById(item.command)) {
+      return;
+    }
+    // Obsidian refuses some commands in table cells, but still reports them as done.
+    const { commands } = this.app;
+    const command = commands.findCommand?.(item.command);
+    const refused = command?.checkCallback && !command.checkCallback(true);
+    if (refused || !commands.executeCommandById(item.command)) {
       new Notice(`${item.label} isn't available here.`);
     }
   }
